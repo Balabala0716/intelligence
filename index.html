@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>欢迎登录</title>
+<style>
+  /* ===== 基础重置 ===== */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  /* 配色参考：#021024 / #052659 / #5483B3 / #7DA0CA / #C1E8FF */
+  :root {
+    --deep: #021024;
+    --navy: #052659;
+    --mid: #5483B3;
+    --light: #7DA0CA;
+    --pale: #C1E8FF;
+
+    --panel: rgba(255, 255, 255, 0.55);
+    --panel-border: rgba(255, 255, 255, 0.55);
+    --input-bg: rgba(255, 255, 255, 0.35);
+    --input-border: rgba(5, 38, 89, 0.18);
+    --text-main: #021024;
+    --text-sub: #3f5a7a;
+    --accent: #052659;
+    --accent-2: #5483B3;
+    --glow: rgba(5, 38, 89, 0.25);
+  }
+
+  html, body { height: 100%; }
+
+  body {
+    font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", -apple-system,
+      BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color: var(--text-main);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 20px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* ===== 背景氛围光（整体调浅） ===== */
+  .bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background:
+      radial-gradient(1100px 700px at 18% 12%, rgba(193, 232, 255, 0.55), transparent 60%),
+      radial-gradient(900px 600px at 85% 20%, rgba(125, 160, 202, 0.45), transparent 60%),
+      radial-gradient(1000px 800px at 50% 100%, rgba(5, 38, 89, 0.35), transparent 60%),
+      linear-gradient(160deg, #7DA0CA 0%, #5483B3 55%, #052659 100%);
+  }
+  .bg::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(2, 16, 36, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(2, 16, 36, 0.05) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: radial-gradient(ellipse at center, rgba(0,0,0,0.7) 30%, transparent 75%);
+    -webkit-mask-image: radial-gradient(ellipse at center, rgba(0,0,0,0.7) 30%, transparent 75%);
+  }
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(70px);
+    opacity: 0.55;
+    animation: float 12s ease-in-out infinite alternate;
+  }
+  .orb-1 { width: 320px; height: 320px; background: rgba(193, 232, 255, 0.45); top: -80px; left: -60px; }
+  .orb-2 { width: 280px; height: 280px; background: rgba(5, 38, 89, 0.35); bottom: -60px; right: -40px; animation-delay: -6s; }
+
+  @keyframes float {
+    from { transform: translate(0, 0) scale(1); }
+    to   { transform: translate(30px, 24px) scale(1.08); }
+  }
+
+  /* ===== 玻璃卡片 ===== */
+  .card {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 420px;
+    padding: 44px 38px 36px;
+    border-radius: 26px;
+    background: var(--panel);
+    backdrop-filter: blur(22px) saturate(140%);
+    -webkit-backdrop-filter: blur(22px) saturate(140%);
+    border: 1px solid var(--panel-border);
+    box-shadow:
+      0 24px 60px rgba(5, 38, 89, 0.3),
+      inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  }
+  .card::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 10%; right: 10%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.7), transparent);
+  }
+
+  /* ===== 头部 ===== */
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 26px;
+  }
+  .brand .logo {
+    width: 44px; height: 44px;
+    border-radius: 13px;
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, var(--navy) 0%, var(--mid) 100%);
+    box-shadow: 0 8px 20px var(--glow);
+    flex-shrink: 0;
+  }
+  .brand .logo svg { width: 24px; height: 24px; }
+  .brand h1 { font-size: 19px; font-weight: 700; letter-spacing: 0.5px; }
+  .brand p { font-size: 13px; color: var(--text-sub); margin-top: 3px; }
+
+  .form-title { font-size: 18px; font-weight: 600; margin-bottom: 4px; }
+  .form-sub { font-size: 13px; color: var(--text-sub); margin-bottom: 26px; }
+  .center { text-align: center; }
+  .title-main { font-size: 23px; display: block; }
+  .title-sub { font-size: 16px; display: block; margin-top: 3px; }
+
+  /* ===== 表单字段 ===== */
+  .field { margin-bottom: 20px; }
+  .field label {
+    display: block;
+    font-size: 13px;
+    color: var(--text-sub);
+    margin-bottom: 8px;
+    letter-spacing: 0.3px;
+  }
+
+  .input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    background: var(--input-bg);
+    border: 1px solid var(--input-border);
+    border-radius: 14px;
+    transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+  }
+  .input-wrap:focus-within {
+    border-color: var(--accent-2);
+    background: rgba(255, 255, 255, 0.5);
+    box-shadow: 0 0 0 3px rgba(84, 131, 179, 0.22), 0 0 18px rgba(84, 131, 179, 0.18);
+  }
+  .input-wrap .icon {
+    width: 20px; height: 20px;
+    margin: 0 12px;
+    color: var(--text-sub);
+    flex-shrink: 0;
+  }
+  .input-wrap input {
+    flex: 1;
+    width: 100%;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text-main);
+    font-size: 15px;
+    padding: 14px 12px 14px 0;
+    font-family: inherit;
+  }
+  .input-wrap input::placeholder { color: rgba(63, 90, 122, 0.55); }
+
+  .toggle-pwd {
+    background: none;
+    border: none;
+    cursor: pointer;
+    margin: 0 12px 0 4px;
+    color: var(--text-sub);
+    display: flex;
+    align-items: center;
+    padding: 4px;
+    border-radius: 8px;
+    transition: color 0.2s;
+  }
+  .toggle-pwd:hover { color: var(--accent-2); }
+  .toggle-pwd svg { width: 20px; height: 20px; }
+
+  /* 验证码按钮 */
+  .code-btn {
+    margin: 0 10px 0 6px;
+    padding: 9px 14px;
+    border: 1px solid var(--input-border);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.4);
+    color: var(--navy);
+    font-size: 12.5px;
+    cursor: pointer;
+    white-space: nowrap;
+    font-family: inherit;
+    transition: all 0.2s;
+  }
+  .code-btn:hover { border-color: var(--accent-2); background: rgba(193, 232, 255, 0.5); }
+  .code-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* ===== 选项行 ===== */
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 4px 0 24px;
+    font-size: 13px;
+  }
+  .remember {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-sub);
+    cursor: pointer;
+    user-select: none;
+  }
+  .remember input {
+    appearance: none;
+    width: 16px; height: 16px;
+    border: 1px solid var(--input-border);
+    border-radius: 5px;
+    background: var(--input-bg);
+    cursor: pointer;
+    position: relative;
+    transition: all 0.2s;
+  }
+  .remember input:checked {
+    background: linear-gradient(135deg, var(--navy), var(--mid));
+    border-color: transparent;
+  }
+  .remember input:checked::after {
+    content: "";
+    position: absolute;
+    left: 4.5px; top: 1.5px;
+    width: 5px; height: 9px;
+    border: solid #fff;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+  .forgot { color: var(--accent-2); text-decoration: none; transition: opacity 0.2s; }
+  .forgot:hover { opacity: 0.8; text-decoration: underline; }
+
+  /* ===== 按钮 ===== */
+  .btn-login {
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 15px;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    color: #fff;
+    cursor: pointer;
+    background: linear-gradient(135deg, var(--navy) 0%, var(--mid) 100%);
+    box-shadow: 0 12px 28px var(--glow), inset 0 1px 0 rgba(255,255,255,0.2);
+    transition: transform 0.15s, box-shadow 0.2s, filter 0.2s;
+    font-family: inherit;
+  }
+  .btn-login:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.08);
+    box-shadow: 0 16px 34px rgba(5, 38, 89, 0.35), inset 0 1px 0 rgba(255,255,255,0.2);
+  }
+  .btn-login:active { transform: translateY(0); }
+
+  /* ===== 分隔线 ===== */
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 26px 0 20px;
+    color: var(--text-sub);
+    font-size: 12px;
+  }
+  .divider::before, .divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: rgba(5, 38, 89, 0.15);
+  }
+
+  /* ===== 第三方登录 ===== */
+  .socials { display: flex; gap: 14px; justify-content: center; }
+  .social {
+    width: 48px; height: 48px;
+    border-radius: 14px;
+    border: 1px solid var(--input-border);
+    background: var(--input-bg);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .social:hover {
+    border-color: var(--accent-2);
+    background: rgba(193, 232, 255, 0.4);
+    transform: translateY(-2px);
+  }
+  .social svg { width: 22px; height: 22px; }
+
+  .alt-link {
+    text-align: center;
+    margin-top: 26px;
+    font-size: 13px;
+    color: var(--text-sub);
+  }
+  .alt-link a { color: var(--accent-2); text-decoration: none; font-weight: 500; }
+  .alt-link a:hover { text-decoration: underline; }
+
+  /* ===== 错误提示 ===== */
+  .error-msg {
+    color: #c0394b;
+    font-size: 12px;
+    margin-top: 8px;
+    min-height: 16px;
+    display: none;
+  }
+  .error-msg.show { display: block; }
+
+  /* ===== 视图切换 ===== */
+  .view { display: none; }
+  .view.active { display: block; animation: fadeIn 0.25s ease; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 480px) {
+    .card { padding: 34px 24px 28px; }
+    .brand h1 { font-size: 20px; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- 背景 -->
+  <div class="bg">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+  </div>
+
+  <!-- 玻璃卡片 -->
+  <div class="card">
+    <div class="brand">
+      <div class="logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2l7 4v6c0 5-3.5 8-7 10-3.5-2-7-5-7-10V6l7-4z"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Intelligence·智审</h1>
+        <p>安全 · 便捷 · 云平台</p>
+      </div>
+    </div>
+
+    <!-- ================= 视图：登录 ================= -->
+    <div class="view active" id="view-login">
+      <div class="form-title center"><span class="title-main">Welcome</span><span class="title-sub">Sign in</span></div>
+      <p class="form-sub center">请登录你的账户以继续使用</p>
+
+      <form id="loginForm" autocomplete="off">
+        <div class="field">
+          <label for="loginUsername">用户名</label>
+          <div class="input-wrap">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="8" r="4"/>
+              <path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/>
+            </svg>
+            <input type="text" id="loginUsername" name="username" placeholder="请输入用户名" required>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="loginPhone">登录手机号</label>
+          <div class="input-wrap">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="7" y="2" width="10" height="20" rx="2"/>
+              <line x1="11" y1="18" x2="13" y2="18"/>
+            </svg>
+            <input type="tel" id="loginPhone" name="phone" placeholder="请输入手机号" maxlength="11" required>
+          </div>
+          <div class="error-msg" id="loginPhoneError"></div>
+        </div>
+
+        <div class="field">
+          <label for="loginPassword">登录密码</label>
+          <div class="input-wrap">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="10" width="16" height="10" rx="2"/>
+              <path d="M8 10V7a4 4 0 018 0v3"/>
+            </svg>
+            <input type="password" id="loginPassword" name="password" placeholder="请输入登录密码" required>
+            <button type="button" class="toggle-pwd" data-target="loginPassword" aria-label="显示或隐藏密码">
+              <svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94"/>
+                <path d="M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19"/>
+                <line x1="1" y1="1" x2="23" y2="23"/>
+                <path d="M14.12 14.12a3 3 0 11-4.24-4.24"/>
+              </svg>
+              <svg class="eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="row">
+          <label class="remember">
+            <input type="checkbox" name="remember">
+            记住我
+          </label>
+          <a href="#/forgot" class="forgot">忘记密码？</a>
+        </div>
+
+        <button type="submit" class="btn-login">登 录</button>
+      </form>
+
+      <div class="divider">其他登录方式</div>
+
+      <div class="socials">
+        <div class="social" title="微信">
+          <svg viewBox="0 0 24 24" fill="#3f5a7a">
+            <path d="M8.7 4C4.9 4 2 6.6 2 9.8c0 1.8 1 3.4 2.6 4.5l-.7 2.2 2.5-1.3c.7.2 1.4.3 2.1.3h.3A5.4 5.4 0 018.7 14c0-3.1 3-5.6 6.7-5.6h.3C15.3 6 12.3 4 8.7 4zm-2.3 3.2a.9.9 0 110 1.8.9.9 0 010-1.8zm4.6 0a.9.9 0 110 1.8.9.9 0 010-1.8zM15.4 9.8c-3.1 0-5.6 2-5.6 4.5s2.5 4.5 5.6 4.5c.6 0 1.2-.1 1.7-.3l2.1 1.1-.6-1.8A3.8 3.8 0 0019.9 14c0-2.5-2.5-4.2-4.5-4.2zm-1.9 2.2a.8.8 0 110 1.6.8.8 0 010-1.6zm3.8 0a.8.8 0 110 1.6.8.8 0 010-1.6z"/>
+          </svg>
+        </div>
+        <div class="social" title="QQ">
+          <svg viewBox="0 0 24 24" fill="#3f5a7a">
+            <path d="M12 2C8.7 2 6 4.8 6 8.2c0 1.2.3 2.3.8 3.3-.8 1.5-1.7 3-1.7 4.2 0 .5.1.9.4 1.1.3.2.7.2 1.1 0 .9-.5 1.7-1.3 2.3-2.2.4.1.8.2 1.2.2h.8c.4 0 .8-.1 1.2-.2.6.9 1.4 1.7 2.3 2.2.4.2.8.2 1.1 0 .3-.2.4-.6.4-1.1 0-1.2-.9-2.7-1.7-4.2.5-1 .8-2.1.8-3.3C18 4.8 15.3 2 12 2z"/>
+          </svg>
+        </div>
+      </div>
+
+      <p class="alt-link">还没有账户？<a href="#/register">立即注册</a></p>
+    </div>
+
+    <!-- ================= 视图：注册 ================= -->
+    <div class="view" id="view-register">
+      <div class="form-title center">Sign up</div>
+      <p class="form-sub center">填写以下信息完成注册</p>
+
+      <form id="registerForm" autocomplete="off">
+        <div class="field">
+          <label for="regUsername">用户名</label>
+          <div class="input-wrap">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="8" r="4"/>
+              <path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/>
+            </svg>
+            <input type="text" id="regUsername" name="username" placeholder="请设置用户名" required>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="regPhone">手机号</label>
+          <div class="input-wrap">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="7" y="2" width="10" height="20" rx="2"/>
+              <line x1="11" y1="18" x2="13" y2="18"/>
+            </svg>
+            <input type="tel" id="regPhone" name="phone" placeholder="请输入手机号" maxlength="11" required>
+          </div>
+          <div class="error-msg" id="regPhoneError"></div>
+        </div>
+
+        <div class="field">
+          <label for="regPassword">登录密码</label>
+          <div class="input-wrap">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="10" width="16" height="10" rx="2"/>
+              <path d="M8 10V7a4 4 0 018 0v3"/>
+            </svg>
+            <input type="password" id="regPassword" name="password" placeholder="请设置登录密码" required>
+            <button type="button" class="toggle-pwd" data-target="regPassword" aria-label="显示或隐藏密码">
+              <svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94"/>
+                <path d="M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19"/>
+                <line x1="1" y1="1" x2="23" y2="23"/>
+                <path d="M14.12 14.12a3 3 0 11-4.24-4.24"/>
+              </svg>
+              <svg class="eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="regConfirm">确认密码</label>
+          <div class="input-wrap">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="10" width="16" height="10" rx="2"/>
+              <path d="M8 10V7a4 4 0 018 0v3"/>
+              <path d="M9 15l2 2 4-4"/>
+            </svg>
+            <input type="password" id="regConfirm" name="confirm" placeholder="请再次输入密码" required>
+            <button type="button" class="toggle-pwd" data-target="regConfirm" aria-label="显示或隐藏密码">
+              <svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94"/>
+                <path d="M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19"/>
+                <line x1="1" y1="1" x2="23" y2="23"/>
+                <path d="M14.12 14.12a3 3 0 11-4.24-4.24"/>
+              </svg>
+              <svg class="eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+          <div class="error-msg" id="regConfirmError"></div>
+        </div>
+
+        <button type="submit" class="btn-login" style="margin-top:4px;">注 册</button>
+      </form>
+
+      <p class="alt-link">已有账户？<a href="#/login">返回登录</a></p>
+    </div>
+
+    <!-- ================= 视图：忘记密码 ================= -->
+    <div class="view" id="view-forgot">
+      <div class="form-title">找回密码</div>
+      <p class="form-sub">验证手机号后即可重置登录密码</p>
+
+      <form id="forgotForm" autocomplete="off">
+        <div class="field">
+          <label for="forgotPhone">手机号</label>
+          <div class="input-wrap">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="7" y="2" width="10" height="20" rx="2"/>
+              <line x1="11" y1="18" x2="13" y2="18"/>
+            </svg>
+            <input type="tel" id="forgotPhone" name="phone" placeholder="请输入注册时的手机号" maxlength="11" required>
+          </div>
+          <div class="error-msg" id="forgotPhoneError"></div>
+        </div>
+
+        <div class="field">
+          <label for="forgotCode">短信验证码</label>
+          <div class="input-wrap">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 4h16v12H7l-3 3V4z"/>
+              <line x1="8" y1="9" x2="16" y2="9"/>
+              <line x1="8" y1="12" x2="13" y2="12"/>
+            </svg>
+            <input type="text" id="forgotCode" name="code" placeholder="请输入 6 位验证码" maxlength="6" required>
+            <button type="button" class="code-btn" id="sendCode">获取验证码</button>
+          </div>
+          <div class="error-msg" id="forgotCodeError"></div>
+        </div>
+
+        <div class="field">
+          <label for="forgotPwd">新密码</label>
+          <div class="input-wrap">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="10" width="16" height="10" rx="2"/>
+              <path d="M8 10V7a4 4 0 018 0v3"/>
+            </svg>
+            <input type="password" id="forgotPwd" name="password" placeholder="请设置新密码" required>
+            <button type="button" class="toggle-pwd" data-target="forgotPwd" aria-label="显示或隐藏密码">
+              <svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94"/>
+                <path d="M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19"/>
+                <line x1="1" y1="1" x2="23" y2="23"/>
+                <path d="M14.12 14.12a3 3 0 11-4.24-4.24"/>
+              </svg>
+              <svg class="eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="forgotConfirm">确认新密码</label>
+          <div class="input-wrap">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="10" width="16" height="10" rx="2"/>
+              <path d="M8 10V7a4 4 0 018 0v3"/>
+              <path d="M9 15l2 2 4-4"/>
+            </svg>
+            <input type="password" id="forgotConfirm" name="confirm" placeholder="请再次输入新密码" required>
+            <button type="button" class="toggle-pwd" data-target="forgotConfirm" aria-label="显示或隐藏密码">
+              <svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94"/>
+                <path d="M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19"/>
+                <line x1="1" y1="1" x2="23" y2="23"/>
+                <path d="M14.12 14.12a3 3 0 11-4.24-4.24"/>
+              </svg>
+              <svg class="eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+          <div class="error-msg" id="forgotConfirmError"></div>
+        </div>
+
+        <button type="submit" class="btn-login" style="margin-top:4px;">重置密码</button>
+      </form>
+
+      <p class="alt-link">想起密码了？<a href="#/login">返回登录</a></p>
+    </div>
+  </div>
+
+  <script>
+    // ===== 视图路由 =====
+    const views = {
+      login: document.getElementById('view-login'),
+      register: document.getElementById('view-register'),
+      forgot: document.getElementById('view-forgot')
+    };
+    const titles = { login: '欢迎登录', register: '创建账户', forgot: '找回密码' };
+
+    function renderView() {
+      const hash = location.hash.replace('#/', '');
+      const target = views[hash] ? hash : 'login';
+      Object.keys(views).forEach(k => views[k].classList.toggle('active', k === target));
+      document.title = titles[target];
+    }
+    window.addEventListener('hashchange', renderView);
+    renderView();
+
+    // ===== 密码显示 / 隐藏（默认隐藏） =====
+    document.querySelectorAll('.toggle-pwd').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const input = document.getElementById(btn.dataset.target);
+        const show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        btn.querySelector('.eye-on').style.display = show ? 'block' : 'none';
+        btn.querySelector('.eye-off').style.display = show ? 'none' : 'block';
+      });
+    });
+
+    // ===== 工具 =====
+    const phoneReg = /^1[3-9]\d{9}$/;
+    function showError(el, msg) { el.textContent = msg; el.classList.add('show'); }
+    function clearError(el) { el.textContent = ''; el.classList.remove('show'); }
+
+    // ===== 登录 =====
+    document.getElementById('loginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const username = document.getElementById('loginUsername').value.trim();
+      const phone = document.getElementById('loginPhone').value.trim();
+      const pwd = document.getElementById('loginPassword').value;
+      const phoneErr = document.getElementById('loginPhoneError');
+      if (!phoneReg.test(phone)) { showError(phoneErr, '请输入正确的 11 位手机号'); return; }
+      clearError(phoneErr);
+      if (!username || !pwd) return;
+      alert('登录成功，欢迎回来，' + username + '！');
+    });
+
+    // ===== 注册 =====
+    document.getElementById('registerForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const username = document.getElementById('regUsername').value.trim();
+      const phone = document.getElementById('regPhone').value.trim();
+      const pwd = document.getElementById('regPassword').value;
+      const confirm = document.getElementById('regConfirm').value;
+      const phoneErr = document.getElementById('regPhoneError');
+      const confirmErr = document.getElementById('regConfirmError');
+      let ok = true;
+      if (!phoneReg.test(phone)) { showError(phoneErr, '请输入正确的 11 位手机号'); ok = false; }
+      else clearError(phoneErr);
+      if (pwd.length < 6) { showError(confirmErr, '密码长度至少 6 位'); ok = false; }
+      else if (pwd !== confirm) { showError(confirmErr, '两次输入的密码不一致'); ok = false; }
+      else clearError(confirmErr);
+      if (!ok) return;
+      alert('注册成功！即将跳转到登录页');
+      location.hash = '#/login';
+      document.getElementById('loginUsername').value = username;
+      document.getElementById('loginPhone').value = phone;
+    });
+
+    // ===== 忘记密码：发送验证码（前端演示） =====
+    let sentCode = '';
+    const sendCodeBtn = document.getElementById('sendCode');
+    sendCodeBtn.addEventListener('click', () => {
+      const phone = document.getElementById('forgotPhone').value.trim();
+      const phoneErr = document.getElementById('forgotPhoneError');
+      if (!phoneReg.test(phone)) { showError(phoneErr, '请输入正确的 11 位手机号'); return; }
+      clearError(phoneErr);
+      sentCode = String(Math.floor(100000 + Math.random() * 900000));
+      alert('验证码已发送（演示）：' + sentCode);
+      let count = 60;
+      sendCodeBtn.disabled = true;
+      const timer = setInterval(() => {
+        count--;
+        sendCodeBtn.textContent = count + 's 后重发';
+        if (count <= 0) {
+          clearInterval(timer);
+          sendCodeBtn.disabled = false;
+          sendCodeBtn.textContent = '获取验证码';
+        }
+      }, 1000);
+    });
+
+    // ===== 忘记密码：重置提交 =====
+    document.getElementById('forgotForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const phone = document.getElementById('forgotPhone').value.trim();
+      const code = document.getElementById('forgotCode').value.trim();
+      const pwd = document.getElementById('forgotPwd').value;
+      const confirm = document.getElementById('forgotConfirm').value;
+      const phoneErr = document.getElementById('forgotPhoneError');
+      const codeErr = document.getElementById('forgotCodeError');
+      const confirmErr = document.getElementById('forgotConfirmError');
+      let ok = true;
+
+      if (!phoneReg.test(phone)) { showError(phoneErr, '请输入正确的 11 位手机号'); ok = false; }
+      else clearError(phoneErr);
+
+      if (!sentCode) { showError(codeErr, '请先获取验证码'); ok = false; }
+      else if (code !== sentCode) { showError(codeErr, '验证码不正确'); ok = false; }
+      else clearError(codeErr);
+
+      if (pwd.length < 6) { showError(confirmErr, '密码长度至少 6 位'); ok = false; }
+      else if (pwd !== confirm) { showError(confirmErr, '两次输入的密码不一致'); ok = false; }
+      else clearError(confirmErr);
+
+      if (!ok) return;
+      alert('密码重置成功！请使用新密码登录');
+      location.hash = '#/login';
+      document.getElementById('loginPhone').value = phone;
+    });
+  </script>
+</body>
+</html>
