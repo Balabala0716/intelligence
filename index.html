@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #f6f8fa;
+    --canvas: #ffffff;
+    --border: #d1d9e0;
+    --border-strong: #afb8c1;
+    --text: #1f2328;
+    --text-muted: #656d76;
+    --accent: #0969da;
+    --accent-soft: #ddf4ff;
+    --green: #1a7f37;
+    --green-soft: #dafbe1;
+    --shadow: 0 1px 3px rgba(31, 35, 40, 0.08);
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC",
+      Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    min-height: 100vh;
+  }
+
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  button { font-family: inherit; }
+
+  /* ===== 顶部导航 ===== */
+  .topbar {
+    height: 56px;
+    background: var(--canvas);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 0 20px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .icon-btn {
+    width: 32px; height: 32px;
+    border: 1px solid var(--border);
+    background: var(--canvas);
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 16px; }
+  .brand svg { width: 28px; height: 28px; }
+
+  .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+
+  .search {
+    display: flex; align-items: center;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--canvas);
+    padding: 0 10px;
+    height: 34px;
+    width: 260px;
+    color: var(--text-muted);
+    gap: 8px;
+  }
+  .search kbd {
+    margin-left: auto;
+    border: 1px solid var(--border);
+    border-bottom-width: 2px;
+    border-radius: 5px;
+    padding: 1px 6px;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+  .search .go {
+    border: none; background: none; color: var(--text-muted); cursor: pointer;
+  }
+
+  .top-icon {
+    width: 32px; height: 32px;
+    border: 1px solid var(--border);
+    background: var(--canvas);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; color: var(--text);
+  }
+  .avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: linear-gradient(135deg, #e8b36a, #c98a3a);
+    border: 1px solid var(--border);
+  }
+
+  /* ===== 整体布局 ===== */
+  .layout {
+    display: grid;
+    grid-template-columns: 256px 1fr 320px;
+    gap: 24px;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 24px 20px;
+  }
+
+  /* ===== 左侧边栏 ===== */
+  .sidebar { display: flex; flex-direction: column; gap: 16px; }
+
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    color: var(--text);
+    font-weight: 500;
+  }
+  .nav-item.active {
+    background: #eaeef2;
+    box-shadow: inset 2px 0 0 var(--accent);
+  }
+  .nav-item .pin { margin-left: auto; color: var(--accent); }
+  .nav-item .link { margin-left: auto; color: var(--text-muted); }
+
+  .card {
+    background: var(--canvas);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: var(--shadow);
+  }
+  .pin-card h3 { font-size: 14px; margin-bottom: 6px; }
+  .pin-card p { color: var(--text-muted); font-size: 13px; line-height: 1.5; margin-bottom: 12px; }
+
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border: 1px solid rgba(9, 105, 218, 0.3);
+    border-radius: 999px;
+    padding: 1px 8px;
+    margin-left: 6px;
+  }
+
+  .btn-sm {
+    border: 1px solid var(--border-strong);
+    background: var(--canvas);
+    border-radius: 8px;
+    padding: 5px 12px;
+    cursor: pointer;
+    font-size: 13px;
+  }
+  .btn-sm:hover { background: var(--bg); }
+
+  .side-head {
+    display: flex; align-items: center; justify-content: space-between;
+    font-weight: 600; font-size: 13px;
+    padding: 4px 6px 10px;
+  }
+  .side-head button { border: none; background: none; cursor: pointer; color: var(--text-muted); }
+  .repo-row {
+    display: flex; align-items: center; gap: 8px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    font-size: 13px;
+  }
+  .repo-dot {
+    width: 14px; height: 14px; border-radius: 50%;
+    background: linear-gradient(135deg, #f0c98a, #b98a4a);
+  }
+
+  /* ===== 主内容 ===== */
+  .main { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+
+  .page-head { display: flex; align-items: center; justify-content: space-between; }
+  .greeting { display: flex; align-items: center; gap: 12px; }
+  .greeting svg { width: 34px; height: 34px; }
+  .greeting h1 { font-size: 24px; font-weight: 600; }
+
+  .btn-preview {
+    border: 1px solid var(--border-strong);
+    background: var(--canvas);
+    border-radius: 999px;
+    padding: 5px 14px;
+    cursor: pointer;
+    color: var(--green);
+    font-weight: 500;
+  }
+
+  /* 输入框 */
+  .composer { display: flex; flex-direction: column; gap: 10px; }
+  .composer-box {
+    background: var(--canvas);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+    box-shadow: var(--shadow);
+  }
+  .composer-box p { color: var(--text-muted); margin-bottom: 16px; }
+  .composer-actions { display: flex; align-items: center; gap: 8px; }
+  .chip {
+    border: 1px solid var(--border);
+    background: var(--canvas);
+    border-radius: 9px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--text);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .chip:hover { background: var(--bg); }
+  .spacer { flex: 1; }
+  .send {
+    width: 34px; height: 34px;
+    border: none; border-radius: 10px;
+    background: var(--text);
+    color: #fff; cursor: pointer;
+  }
+  .composer-tabs {
+    display: flex; gap: 18px;
+    color: var(--text-muted);
+    font-size: 13px;
+    padding: 2px 4px;
+  }
+  .composer-tabs span { display: flex; align-items: center; gap: 6px; }
+
+  /* 推广横幅 */
+  .promo {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 16px;
+    background: var(--canvas);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 20px;
+    background-image: radial-gradient(circle at 80% 50%, rgba(9, 105, 218, 0.08), transparent 50%);
+  }
+  .promo h3 { font-size: 15px; }
+  .promo p { color: var(--text-muted); font-size: 13px; margin-top: 4px; }
+  .promo-actions { display: flex; align-items: center; gap: 10px; }
+  .btn-dark {
+    background: var(--text);
+    color: #fff;
+    border: none;
+    border-radius: 9px;
+    padding: 8px 14px;
+    cursor: pointer;
+    font-size: 13px;
+  }
+  .promo-close { border: none; background: none; font-size: 18px; cursor: pointer; color: var(--text-muted); }
+
+  /* 区块 */
+  .block-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .block-head h2 { font-size: 16px; font-weight: 600; }
+  .block-links { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+  .block-links button { border: none; background: none; cursor: pointer; color: var(--text-muted); }
+
+  .empty-card, .issue-card {
+    background: var(--canvas);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 20px;
+  }
+  .empty-card { color: var(--text-muted); }
+
+  .issue-card { display: flex; align-items: flex-start; gap: 12px; }
+  .issue-dot {
+    width: 16px; height: 16px; border-radius: 50%;
+    background: var(--green-soft);
+    color: var(--green);
+    display: flex; align-items: center; justify-content: center;
+    margin-top: 2px;
+  }
+  .issue-card p { color: var(--text-muted); font-size: 13px; margin-top: 3px; }
+
+  /* ===== 右侧 changelog ===== */
+  .right-panel { display: flex; flex-direction: column; gap: 14px; }
+  .right-panel h3 { font-size: 15px; }
+  .timeline { list-style: none; display: flex; flex-direction: column; gap: 18px; }
+  .timeline li { position: relative; padding-left: 18px; }
+  .timeline li::before {
+    content: "";
+    position: absolute; left: 0; top: 6px;
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--border-strong);
+  }
+  .timeline time { display: block; color: var(--text-muted); font-size: 12px; margin-bottom: 4px; }
+  .timeline p { font-size: 13px; line-height: 1.5; }
+
+  /* ===== 响应式 ===== */
+  @media (max-width: 1100px) {
+    .layout { grid-template-columns: 220px 1fr; }
+    .right-panel { display: none; }
+  }
+  @media (max-width: 800px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- ===== 顶部导航 ===== -->
+  <header class="topbar">
+    <button class="icon-btn" aria-label="菜单">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+        <path d="M1 2.75A.75.75 0 011.75 2h12.5a.75.75 0 010 1.5H1.75A.75.75 0 011 2.75zm0 5A.75.75 0 011.75 7h12.5a.75.75 0 010 1.5H1.75A.75.75 0 011 7.75zM1.75 12a.75.75 0 010-1.5h12.5a.75.75 0 010 1.5H1.75z"/>
+      </svg>
+    </button>
+    <div class="brand">
+      <!-- Octocat 头像占位 -->
+      <svg viewBox="0 0 16 16" fill="#1f2328">
+        <path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 01-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12-.64-.2-2.11.82-2.11.82a6.77 6.77 0 00-3.62 0s-1.47-1.02-2.11-.82c-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.27-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.67 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 010 8c0-4.42 3.58-8 8-8z"/>
+      </svg>
+      <span>Dashboard</span>
+    </div>
+
+    <div class="topbar-right">
+      <div class="search">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+          <path d="M10.68 11.74a6 6 0 01-7.922-8.922 6 6 0 018.922 7.922l3.74 3.74a.749.749 0 01-1.06 1.06l-3.74-3.74zM2.5 7a4.499 4.499 0 108.998 0A4.499 4.499 0 002.5 7z"/>
+        </svg>
+        Type <kbd>/</kbd> to search
+        <button class="go" aria-label="搜索">›</button>
+      </div>
+      <button class="top-icon" aria-label="通知">👤</button>
+      <button class="top-icon" aria-label="新建">＋</button>
+      <button class="top-icon" aria-label="设置">⚙</button>
+      <div class="avatar"></div>
+    </div>
+  </header>
+
+  <!-- ===== 三栏布局 ===== -->
+  <div class="layout">
+
+    <!-- 左侧边栏 -->
+    <aside class="sidebar">
+      <nav>
+        <a class="nav-item active" href="#">
+          🏠 Home <span class="pin">📌</span>
+        </a>
+        <a class="nav-item" href="#">
+          🌐 Feed <span class="link">🔗</span>
+        </a>
+      </nav>
+
+      <div class="card pin-card">
+        <h3>Pin your homepage <span class="badge">New</span></h3>
+        <p>Choose whether github.com opens to Home or Feed. Select the pin next to either one.</p>
+        <button class="btn-sm" onclick="this.closest('.pin-card').style.display='none'">Got it</button>
+      </div>
+
+      <div>
+        <div class="side-head">
+          Top repositories
+          <button aria-label="搜索仓库">🔍</button>
+        </div>
+        <div class="repo-row">
+          <span class="repo-dot"></span>
+          Balabala0716/King
+        </div>
+      </div>
+    </aside>
+
+    <!-- 主内容 -->
+    <main class="main">
+      <div class="page-head">
+        <div class="greeting">
+          <!-- 头盔图标占位 -->
+          <svg viewBox="0 0 24 24" fill="none" stroke="#1f2328" stroke-width="1.6">
+            <path d="M4 13a8 8 0 0116 0v3a2 2 0 01-2 2H6a2 2 0 01-2-2v-3z"/>
+            <path d="M12 5v4M8 13h8"/>
+          </svg>
+          <h1>Good afternoon, Balabala0716!</h1>
+        </div>
+        <button class="btn-preview">Preview ▾</button>
+      </div>
+
+      <!-- 提问输入框 -->
+      <section class="composer">
+        <div class="composer-box">
+          <p>Ask anything. Type @ to attach references</p>
+          <div class="composer-actions">
+            <button class="chip">＋</button>
+            <button class="chip">Interactive ▾</button>
+            <button class="chip">🤖 Copilot Fusion</button>
+            <span class="spacer"></span>
+            <button class="chip" aria-label="历史">🕐</button>
+            <button class="send" aria-label="发送">➤</button>
+          </div>
+        </div>
+        <div class="composer-tabs">
+          <span>💬 Chat (Personal)</span>
+          <span>☁️ Cloud ▾</span>
+        </div>
+      </section>
+
+      <!-- 推广横幅 -->
+      <section class="promo">
+        <div>
+          <h3>The GitHub Copilot app <span class="badge">New</span></h3>
+          <p>An agent-driven desktop experience built natively on GitHub.</p>
+        </div>
+        <div class="promo-actions">
+          <button class="btn-dark">Download for Windows ▾</button>
+          <button class="promo-close" onclick="this.closest('.promo').style.display='none'">×</button>
+        </div>
+      </section>
+
+      <!-- Pull requests -->
+      <section class="block">
+        <div class="block-head">
+          <h2>Pull requests</h2>
+          <div class="block-links">
+            <a href="#">View all</a>
+            <button aria-label="筛选">≡</button>
+          </div>
+        </div>
+        <div class="empty-card">No pull requests found, try a different filter.</div>
+      </section>
+
+      <!-- Issues -->
+      <section class="block">
+        <div class="block-head">
+          <h2>Issues</h2>
+          <div class="block-links">
+            <a href="#">View all</a>
+            <button aria-label="筛选">≡</button>
+          </div>
+        </div>
+        <div class="issue-card">
+          <span class="issue-dot">
+            <svg width="10" height="10" viewBox="0 0 16 16" fill="currentColor">
+              <path d="M11.28 6.28a.75.75 0 00-1.06-1.06L6.75 8.69 5.28 7.22a.75.75 0 00-1.06 1.06l2 2a.75.75 0 001.06 0l4-4z"/>
+            </svg>
+          </span>
+          <div>
+            <strong>WORK</strong>
+            <p>Balabala0716/King#1 · Opened by Balabala0716 · Created on Nov 5</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 右侧 changelog -->
+    <aside class="right-panel">
+      <h3>Latest from our changelog</h3>
+      <ul class="timeline">
+        <li>
+          <time>12 hours ago</time>
+          <p>GitHub Copilot models deprecated on December 18, 2026</p>
+        </li>
+        <li>
+          <time>13 hours ago</time>
+          <p>GitHub Apps now trust Actions workflows as credentials</p>
+        </li>
+        <li>
+          <time>13 hours ago</time>
+          <p>Gemini Helium in GitHub Copilot</p>
+        </li>
+        <li>
+          <time>18 hours ago</time>
+          <p>AI Scan adds alerts for weak and classical cryptography</p>
+        </li>
+      </ul>
+      <a href="#">View changelog →</a>
+    </aside>
+  </div>
+
+</body>
+</html>
